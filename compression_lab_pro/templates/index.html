@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compression Lab — Image & Audio</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head><body>
+<nav class="navbar navbar-dark navbar-lab"><div class="container py-2">
+<a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="#"><span class="brand-mark">⌁</span>Compression Lab</a>
+<span class="navbar-text text-white-50 small d-none d-sm-inline">Laboratoire multimédia</span></div></nav>
+<main class="container py-4 py-lg-5">
+<section class="hero mb-4 mb-lg-5"><div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-center">
+<div><span class="badge rounded-pill text-bg-light text-primary mb-3">PROJET MULTIMÉDIA</span>
+<h1 class="fw-bold mb-2">Compression & décompression</h1>
+<p>Étudiez la qualité, la taille et les performances de plusieurs techniques de compression d'images et d'audio dans une interface interactive.</p>
+<div class="chips mt-3"><span class="chip-t">Image</span><span class="chip">Zstandard</span><span class="chip">Zlib</span><span class="chip">Lzip</span><span class="chip">AVIF</span><span class="chip">DjVu</span><span class="chip">VP8</span><span class="chip-t ms-2">Audio</span><span class="chip">WMA</span><span class="chip">DTS</span><span class="chip">E-AC-3</span><span class="chip">Zstandard</span><span class="chip">Zlib</span><span class="chip">Lzip</span></div></div>
+<div class="text-lg-end"><div class="small text-white-50">Niveaux de décomposition sélectionnables</div><div class="display-5 fw-bold">1–100</div></div>
+</div></section>
+<ul class="nav nav-pills gap-2 mb-4" role="tablist">
+<li class="nav-item"><button class="nav-link active" type="button" data-t="im">🖼️ Image</button></li>
+<li class="nav-item"><button class="nav-link" type="button" data-t="au">🎧 Audio</button></li></ul>
+
+<section id="im"><div class="panel p-3 p-md-4 mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<h2 class="h5 section-title mb-0">Paramètres de compression d'image</h2><span class="badge rounded-pill text-bg-light border text-secondary">Module image</span></div>
+<div class="row g-3 align-items-end">
+<div class="col-12 col-md-6"><label class="form-label" for="if">Choisir une image</label><input class="form-control" type="file" id="if" accept="image/*"></div>
+<div class="col-12 col-md-6"><label class="form-label" for="im_m">Technique de compression</label>
+<select class="form-select" id="im_m"><option>Zlib</option><option>Zstandard</option><option>Lzip</option><option>AVIF</option><option>DjVu</option><option>VP8</option></select></div>
+<div class="col-12 col-md-6"><label class="form-label d-flex justify-content-between" for="n"><span>Niveaux de décomposition (n)</span><strong id="nv">5</strong></label>
+<input class="form-range" type="range" id="n" min="1" max="100" value="5"><div class="d-flex justify-content-between hint"><span>1 : faible</span><span>100 : maximum demandé</span></div></div>
+<div class="col-12 col-md-6"><label class="form-label d-flex justify-content-between" for="q"><span>Quantification</span><strong id="qv">10</strong></label>
+<input class="form-range" type="range" id="q" min="1" max="60" value="10"><div class="hint">Une valeur plus élevée peut réduire la taille, avec une perte de qualité plus importante.</div></div>
+<div class="col-12"><button class="btn btn-primary w-100" id="ib">Lancer la compression et la décompression →</button></div></div>
+<div class="file-note mt-3" id="ih"></div><div class="pg" id="ipg"><div class="t" id="ilab"></div><div class="pb"><i id="ibar"></i></div></div>
+</div>
+<div class="res panel p-3 p-md-4 mb-4" id="ir"><h2 class="h5 section-title mb-3">Comparaison des images</h2>
+<div class="row g-3 imgs">
+<div class="col-12 col-lg-4"><div class="preview-box"><b>1. Image originale</b><canvas id="c0"></canvas><div class="cap" id="k0"></div></div></div>
+<div class="col-12 col-lg-4"><div class="preview-box"><b>2. Image compressée (aperçu)</b><canvas id="c1"></canvas><div class="cap" id="k1"></div></div></div>
+<div class="col-12 col-lg-4"><div class="preview-box"><b>3. Image décompressée</b><canvas id="c2"></canvas><div class="cap" id="k2"></div></div></div>
+</div>
+<h3 class="h6 fw-bold mt-4 mb-3">Résultats et mesures</h3><div class="st row g-2" id="ist"></div><a class="dl" id="idl">⬇ Télécharger le fichier compressé .bin</a></div>
+<p class="hint">Les images sont redimensionnées à 1024 pixels maximum sur leur plus grand côté pour préserver les performances.</p></section>
+
+<section id="au" style="display:none"><div class="panel p-3 p-md-4 mb-4">
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3"><h2 class="h5 section-title mb-0">Paramètres de compression audio</h2><span class="badge rounded-pill text-bg-light border text-secondary">Module audio</span></div>
+<div class="row g-3 align-items-end"><div class="col-12 col-md-6"><label class="form-label" for="af">Choisir un fichier audio</label><input class="form-control" type="file" id="af" accept="audio/*"></div>
+<div class="col-12 col-md-6"><label class="form-label" for="au_m">Technique de compression</label><select class="form-select" id="au_m"><option>WMA</option><option>DTS</option><option>E-AC-3</option><option>Zstandard (sans perte)</option><option>Zlib (sans perte)</option><option>Lzip (sans perte)</option></select></div>
+<div class="col-12"><label class="form-label d-flex justify-content-between" for="s"><span>Pas de quantification</span><strong id="sv">100</strong></label><input class="form-range" type="range" id="s" min="8" max="400" value="100"></div>
+<div class="col-12"><button class="btn btn-primary w-100" id="ab">Lancer la compression et la décompression →</button></div></div>
+<div class="file-note mt-3" id="ah">Le traitement porte sur les 10 premières secondes et utilise au maximum deux canaux audio. Il comprend une transformée MDCT, une quantification et un codage entropique.</div>
+<div class="pg" id="apg"><div class="t" id="alab"></div><div class="pb"><i id="abar"></i></div></div></div>
+<div class="res panel p-3 p-md-4 mb-4" id="ar"><h2 class="h5 section-title mb-3">Écoute comparative</h2>
+<div class="row g-3"><div class="col-12 col-lg-4"><div class="preview-box"><b>1. Audio original</b><audio id="a0" controls></audio><div class="cap" id="ak0"></div></div></div>
+<div class="col-12 col-lg-4"><div class="preview-box"><b>2. Audio compressé</b><audio id="a2" controls></audio><div class="cap" id="ak2"></div></div></div>
+<div class="col-12 col-lg-4"><div class="preview-box"><b>3. Audio après décompression</b><audio id="a1" controls></audio><div class="cap" id="ak1"></div></div></div></div>
+<h3 class="h6 fw-bold mt-4 mb-3">Résultats et mesures</h3><div class="st row g-2" id="ast"></div><a class="dl" id="adl">⬇ Télécharger le fichier compressé .bin</a></div></section>
+<footer class="text-center footer-note pt-3">Compression Lab · Python Flask · HTML · CSS · Bootstrap · JavaScript</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),tick=()=>new Promise(r=>setTimeout(r,0));
+const fmt=b=>b>1048576?(b/1048576).toFixed(2)+" Mo":(b/1024).toFixed(1)+" Ko";
+const setP=(p,f,t)=>{$("#"+p+"pg").style.display="block";$("#"+p+"bar").style.width=Math.round(f*100)+"%";$("#"+p+"lab").textContent=t+" — "+Math.round(f*100)+" %"};
+const u32=v=>[v>>>24,(v>>>16)&255,(v>>>8)&255,v&255],u32r=(b,i)=>b[i]*16777216+(b[i+1]<<16)+(b[i+2]<<8)+b[i+3];
+const cat=a=>{let n=0;a.forEach(x=>n+=x.length);const o=new Uint8Array(n);let p=0;a.forEach(x=>{o.set(x,p);p+=x.length});return o};
+const wv=(o,v)=>{let u=v<0?-2*v-1:2*v;while(u>=128){o.push(u%128+128);u=Math.floor(u/128)}o.push(u)};
+const rv=(b,p)=>{let u=0,m=1,c;do{c=b[p.i++];u+=(c&127)*m;m*=128}while(c&128);return u%2?-(u+1)/2:u/2};
+const stats=(id,a)=>{$(id).innerHTML=a.map(([k,v])=>`<div><b>${k}</b><span>${v}</span></div>`).join("")};
+const dlink=(id,bin,name)=>{const a=$(id);a.href=URL.createObjectURL(new Blob([bin]));a.download=name};
+
+/* ---------- Codeur à intervalles (binaire adaptatif) ---------- */
+const mk=n=>new Uint16Array(n).fill(1024);
+class RE{constructor(){this.low=0;this.rng=4294967295;this.cache=0;this.cs=1;this.o=[]}
+sh(){const lo=this.low%4294967296,ca=this.low>=4294967296?1:0;if(lo<4278190080||ca){let t=this.cache;do{this.o.push((t+ca)&255);t=255}while(--this.cs);this.cache=Math.floor(lo/16777216)}this.cs++;this.low=(lo%16777216)*256}
+enc(p,i,b){const pr=p[i],bd=(this.rng>>>11)*pr;if(!b){this.rng=bd;p[i]=pr+((2048-pr)>>5)}else{this.low+=bd;this.rng-=bd;p[i]=pr-(pr>>5)}while(this.rng<16777216){this.rng=(this.rng*256)>>>0;this.sh()}}
+end(){for(let i=0;i<5;i++)this.sh();return this.o}}
+class RD{constructor(b,p){this.b=b;this.i=p+1;this.rng=4294967295;this.code=0;for(let k=0;k<4;k++)this.code=this.code*256+this.b[this.i++]}
+dec(p,i){const pr=p[i],bd=(this.rng>>>11)*pr;let r;if(this.code<bd){this.rng=bd;p[i]=pr+((2048-pr)>>5);r=0}else{this.code-=bd;this.rng-=bd;p[i]=pr-(pr>>5);r=1}while(this.rng<16777216){this.rng=(this.rng*256)>>>0;this.code=(this.code*256+(this.b[this.i++]||0))>>>0}return r}}
+const tE=(e,p,base,nb,v)=>{let m=1;for(let k=nb-1;k>=0;k--){const b=(v>>k)&1;e.enc(p,base+m,b);m=m*2+b}};
+const tD=(d,p,base,nb)=>{let m=1;for(let k=0;k<nb;k++)m=m*2+d.dec(p,base+m);return m-(1<<nb)};
+const encN=(e,P,v)=>{const u=v+1,nb=31-Math.clz32(u);tE(e,P.t,0,5,nb);for(let k=nb-1;k>=0;k--)e.enc(P.x,nb*32+k,(u>>k)&1)};
+const decN=(d,P)=>{const nb=tD(d,P.t,0,5);let u=1;for(let k=nb-1;k>=0;k--)u=u*2+d.dec(P.x,nb*32+k);return u-1};
+const mkP=lc=>({m:mk(2),l:mk((1<<lc)*256),len:{t:mk(64),x:mk(1024)},dist:{t:mk(64),x:mk(1024)}});
+
+/* ---------- LZ77 (chaînes de hachage) ---------- */
+function lzParse(d,win,chain,maxLen){const n=d.length,head=new Int32Array(65536).fill(-1),prv=new Int32Array(n),T=[];
+const h=i=>((d[i]<<10)^(d[i+1]<<5)^d[i+2])&65535;
+const ins=j=>{if(j+2<n){const x=h(j);prv[j]=head[x];head[x]=j}};
+let i=0;while(i<n){let bl=0,bd=0;
+if(i+2<n){let c=head[h(i)],k=chain;while(c>=0&&i-c<=win&&k--){let l=0;while(l<maxLen&&i+l<n&&d[c+l]===d[i+l])l++;if(l>bl){bl=l;bd=i-c;if(l>=maxLen)break}c=prv[c]}}
+if(bl>=3){T.push(bl,bd);for(let j=0;j<bl;j++)ins(i+j);i+=bl}else{T.push(0,d[i]);ins(i);i++}}
+return T}
+/* Lzip / Zstandard : LZ77 + codeur à intervalles adaptatif */
+function lzE(d,o){const T=lzParse(d,o.win,o.chain,273),e=new RE(),P=mkP(o.lc);let prev=0,st=0,pos=0;
+for(let t=0;t<T.length;t+=2){const l=T[t],x=T[t+1];e.enc(P.m,st,l?1:0);
+if(!l){tE(e,P.l,(prev>>(8-o.lc))*256,8,x);prev=x;st=0;pos++}else{encN(e,P.len,l-3);encN(e,P.dist,x-1);st=1;pos+=l;prev=d[pos-1]}}
+return cat([u32(d.length),e.end()])}
+function lzD(b,lc){const n=u32r(b,0),o=new Uint8Array(n),d=new RD(b,4),P=mkP(lc);let p=0,st=0,prev=0;
+while(p<n){if(!d.dec(P.m,st)){const x=tD(d,P.l,(prev>>(8-lc))*256,8);o[p++]=x;prev=x;st=0}
+else{const l=decN(d,P.len)+3,dd=decN(d,P.dist)+1;for(let k=0;k<l&&p<n;k++){o[p]=o[p-dd];p++}prev=o[p-1];st=1}}
+return o}
+/* Zlib : LZ77 + Huffman canonique */
+function hl(f){const nd=[];f.forEach((v,s)=>v&&nd.push({f:v,s}));const L=new Uint8Array(f.length);if(!nd.length)return L;if(nd.length==1){L[nd[0].s]=1;return L}
+const q=nd.slice();while(q.length>1){q.sort((a,b)=>b.f-a.f);const a=q.pop(),b=q.pop();q.push({f:a.f+b.f,c:[a,b]})}
+(function w(n,d){if(n.c){w(n.c[0],d+1);w(n.c[1],d+1)}else L[n.s]=d})(q[0],0);return L}
+function canon(L){const sy=[];L.forEach((l,s)=>l&&sy.push(s));sy.sort((a,b)=>L[a]-L[b]||a-b);const codes=[];let c=0,pl=0;sy.forEach(s=>{const l=L[s];c=pl?(c+1)*2**(l-pl):0;pl=l;codes[s]=c});return{sy,codes}}
+class BW{constructor(){this.o=[];this.a=0;this.n=0}
+w(v,l){for(let k=l-1;k>=0;k--){this.a=this.a*2+(l>30?Math.floor(v/2**k)%2:(v>>k)&1);if(++this.n==8){this.o.push(this.a);this.a=0;this.n=0}}}
+end(){if(this.n)this.o.push(this.a*2**(8-this.n));return Uint8Array.from(this.o)}}
+class BR{constructor(b,i){this.b=b;this.i=i;this.n=0}bit(){const v=(this.b[this.i]>>(7-this.n))&1;if(++this.n==8){this.n=0;this.i++}return v}w(l){let v=0;for(let k=0;k<l;k++)v=v*2+this.bit();return v}}
+function zE(d){const T=lzParse(d,32768,32,273),f1=new Array(527).fill(0),f2=new Array(32).fill(0);
+for(let t=0;t<T.length;t+=2){const l=T[t],x=T[t+1];if(l){f1[256+l-3]++;f2[31-Math.clz32(x)]++}else f1[x]++}
+const L1=hl(f1),L2=hl(f2),C1=canon(L1).codes,C2=canon(L2).codes,w=new BW();
+for(let t=0;t<T.length;t+=2){const l=T[t],x=T[t+1];if(l){const s=256+l-3,nb=31-Math.clz32(x);w.w(C1[s],L1[s]);w.w(C2[nb],L2[nb]);w.w(x-2**nb,nb)}else w.w(C1[x],L1[x])}
+return cat([u32(d.length),L1,L2,w.end()])}
+const dm=L=>{const{sy,codes}=canon(L),M=new Map();sy.forEach(s=>M.set(L[s]*2**41+codes[s],s));return M};
+function zD(b){const n=u32r(b,0),M1=dm(b.subarray(4,531)),M2=dm(b.subarray(531,563)),r=new BR(b,563),o=new Uint8Array(n);let p=0;
+const g=M=>{let c=0,l=0;for(;;){c=c*2+r.bit();l++;const s=M.get(l*2**41+c);if(s!==undefined)return s}};
+while(p<n){const s=g(M1);if(s<256)o[p++]=s;else{const l=s-253,nb=g(M2),dd=2**nb+r.w(nb);for(let k=0;k<l&&p<n;k++){o[p]=o[p-dd];p++}}}
+return o}
+const BE={zlib:[zE,zD],zstd:[d=>lzE(d,{lc:0,win:1<<20,chain:64}),b=>lzD(b,0)],lzip:[d=>lzE(d,{lc:3,win:1<<22,chain:48}),b=>lzD(b,3)]};
+
+/* ---------- Image ---------- */
+const IM=["zlib","zstd","lzip","avif","djvu","vp8"],IB=["zlib","zstd","lzip","lzip","zstd","zstd"];
+const isWav=m=>m<3||m==4,isLossy=m=>m>=3;
+function hf(P,W,H,n){let w=W,h=H;const T=new Int32Array(Math.max(W,H));for(let l=0;l<n;l++){
+for(let y=0;y<h;y++){for(let x=0;x<w/2;x++){const a=P[y*W+2*x],b=P[y*W+2*x+1];T[x]=(a+b)>>1;T[w/2+x]=a-b}for(let x=0;x<w;x++)P[y*W+x]=T[x]}
+for(let x=0;x<w;x++){for(let y=0;y<h/2;y++){const a=P[2*y*W+x],b=P[(2*y+1)*W+x];T[y]=(a+b)>>1;T[h/2+y]=a-b}for(let y=0;y<h;y++)P[y*W+x]=T[y]}
+w/=2;h/=2}}
+function hi(P,W,H,n){const T=new Int32Array(Math.max(W,H));for(let l=n-1;l>=0;l--){const w=W>>l,h=H>>l;
+for(let x=0;x<w;x++){for(let y=0;y<h/2;y++){const s=P[y*W+x],d=P[(h/2+y)*W+x],a=s+((d+1)>>1);T[2*y]=a;T[2*y+1]=a-d}for(let y=0;y<h;y++)P[y*W+x]=T[y]}
+for(let y=0;y<h;y++){for(let x=0;x<w/2;x++){const s=P[y*W+x],d=P[y*W+w/2+x],a=s+((d+1)>>1);T[2*x]=a;T[2*x+1]=a-d}for(let x=0;x<w;x++)P[y*W+x]=T[x]}}}
+function rects(W,H,n){const r=[[0,0,W>>n,H>>n,.25]];for(let l=n;l>=1;l--){const w=W>>l,h=H>>l,f=l==1?1.5:l==2?1:.7;r.push([w,0,w,h,f],[0,h,w,h,f],[w,h,w,h,f])}return r}
+const DCm=N=>{const C=[];for(let k=0;k<N;k++){C[k]=[];for(let n=0;n<N;n++)C[k][n]=(k?Math.SQRT2:1)*Math.sqrt(1/N)*Math.cos(Math.PI*(2*n+1)*k/(2*N))}return C};
+function dct(b,C,N,inv){const t=new Float64Array(N*N),o=new Float64Array(N*N);
+for(let y=0;y<N;y++)for(let v=0;v<N;v++){let s=0;for(let x=0;x<N;x++)s+=b[y*N+x]*(inv?C[x][v]:C[v][x]);t[y*N+v]=s}
+for(let v=0;v<N;v++)for(let u=0;u<N;u++){let s=0;for(let y=0;y<N;y++)s+=t[y*N+v]*(inv?C[y][u]:C[u][y]);o[u*N+v]=s}return o}
+function blk(W,H,N,st,pred,S,Q){const C=DCm(N),R=new Float64Array(W*H),bl=new Float64Array(N*N),wq=i=>st*(1+((i/N|0)+i%N)/N*3);
+for(let by=0;by<H;by+=N)for(let bx=0;bx<W;bx+=N){let p=0;
+if(pred){let s=0,c=0;if(by){for(let x=0;x<N;x++)s+=R[(by-1)*W+bx+x];c+=N}if(bx){for(let y=0;y<N;y++)s+=R[(by+y)*W+bx-1];c+=N}p=c?s/c:0}
+let co;if(S){for(let y=0;y<N;y++)for(let x=0;x<N;x++)bl[y*N+x]=S[(by+y)*W+bx+x]-p;co=dct(bl,C,N,0);for(let i=0;i<N*N;i++){const qv=Math.round(co[i]/wq(i));Q.push(qv);co[i]=qv*wq(i)}}
+else{co=new Float64Array(N*N);for(let i=0;i<N*N;i++)co[i]=Q()*wq(i)}
+const rc=dct(co,C,N,1);for(let y=0;y<N;y++)for(let x=0;x<N;x++)R[(by+y)*W+bx+x]=rc[y*N+x]+p}
+return R}
+const dims=(m,w,h,n)=>{const M=isWav(m)?2**n:(m==3?8:4);return[Math.ceil(w/M)*M,Math.ceil(h/M)*M]};
+function imgEnc(m,img,n,q){const{width:w,height:h,data:d}=img,[W,H]=dims(m,w,h,n),off=isWav(m)?0:128,[E]=BE[IB[m]];
+const P=[0,1,2].map(()=>new Int32Array(W*H));
+for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(Math.min(y,h-1)*w+Math.min(x,w-1))*4,r=d[i],g=d[i+1],b=d[i+2],co=r-b,t=b+(co>>1),cg=g-t,k=y*W+x;P[0][k]=t+(cg>>1)-off;P[1][k]=co;P[2][k]=cg}
+const out=[[m,w>>8,w&255,h>>8,h&255,n,q]];
+for(const p of P){const by=[];
+if(isWav(m)){hf(p,W,H,n);rects(W,H,n).forEach(([x0,y0,rw,rh,f])=>{const s=isLossy(m)?Math.max(1,Math.round(q*f)):1;for(let y=0;y<rh;y++)for(let x=0;x<rw;x++)wv(by,Math.round(p[(y0+y)*W+x0+x]/s))})}
+else{const qs=[];blk(W,H,m==3?8:4,q,m==5,p,qs);qs.forEach(v=>wv(by,v))}
+const s=E(Uint8Array.from(by));out.push(u32(s.length),s)}
+return cat(out)}
+async function imgDec(bin,pg){const m=bin[0],w=bin[1]*256+bin[2],h=bin[3]*256+bin[4],n=bin[5],q=bin[6],[W,H]=dims(m,w,h,n),D=BE[IB[m]][1],off=isWav(m)?0:128;let p=7;const P=[];
+for(let c=0;c<3;c++){pg(c*2/7,`Plan ${c+1}/3 : décodage entropique`);await tick();
+const len=u32r(bin,p);p+=4;const by=D(bin.subarray(p,p+len));p+=len,rp={i:0};
+pg((c*2+1)/7,`Plan ${c+1}/3 : reconstruction`);await tick();
+if(isWav(m)){const A=new Int32Array(W*H);rects(W,H,n).forEach(([x0,y0,rw,rh,f])=>{const s=isLossy(m)?Math.max(1,Math.round(q*f)):1;for(let y=0;y<rh;y++)for(let x=0;x<rw;x++)A[(y0+y)*W+x0+x]=rv(by,rp)*s});hi(A,W,H,n);P.push(A)}
+else P.push(blk(W,H,m==3?8:4,q,m==5,null,()=>rv(by,rp)))}
+pg(6/7,"Conversion des couleurs");await tick();
+const o=new Uint8ClampedArray(w*h*4);
+for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*W+x,Y=Math.round(P[0][k])+off,co=Math.round(P[1][k]),cg=Math.round(P[2][k]),t=Y-(cg>>1),g=cg+t,b=t-(co>>1),i=(y*w+x)*4;o[i]=b+co;o[i+1]=g;o[i+2]=b;o[i+3]=255}
+pg(1,"Décompression terminée");return new ImageData(o,w,h)}
+function metrics(a,b,w,h){let se=0;const n=w*h;for(let i=0;i<n*4;i++)if(i%4<3){const d=a[i]-b[i];se+=d*d}
+const mse=se/(n*3),psnr=mse?10*Math.log10(65025/mse):Infinity,g=(d,i)=>.299*d[i]+.587*d[i+1]+.114*d[i+2];let s=0,c=0;
+for(let y=0;y+8<=h;y+=8)for(let x=0;x+8<=w;x+=8){let ma=0,mb=0,saa=0,sbb=0,sab=0;
+for(let j=0;j<8;j++)for(let k=0;k<8;k++){const i=((y+j)*w+x+k)*4,A=g(a,i),B=g(b,i);ma+=A;mb+=B;saa+=A*A;sbb+=B*B;sab+=A*B}
+ma/=64;mb/=64;const va=saa/64-ma*ma,vb=sbb/64-mb*mb,cv=sab/64-ma*mb;s+=((2*ma*mb+6.5025)*(2*cv+58.5225))/((ma*ma+mb*mb+6.5025)*(va+vb+58.5225));c++}
+return{mse,psnr,ssim:c?s/c:1}}
+$("#ib").onclick=async()=>{const f=$("#if").files[0];if(!f)return alert("Choisissez une image.");
+const btn=$("#ib");btn.disabled=true;$("#ir").style.display="none";
+try{const m=$("#im_m").selectedIndex,nRequested=+$("#n").value,q=+$("#q").value,bm=await createImageBitmap(f),s=Math.min(1,1024/Math.max(bm.width,bm.height)),w=Math.max(1,Math.round(bm.width*s)),h=Math.max(1,Math.round(bm.height*s));
+const maxSafeLevel=Math.max(1,Math.floor(Math.log2(Math.max(2,Math.min(w,h)))));
+const n=Math.min(nRequested,maxSafeLevel);
+const cv=document.createElement("canvas");cv.width=w;cv.height=h;const cx=cv.getContext("2d");cx.drawImage(bm,0,0,w,h);const img=cx.getImageData(0,0,w,h);
+setP("i",0,"Compression en cours");await tick();
+let t0=performance.now();const bin=imgEnc(m,img,n,q);const tc=performance.now()-t0;
+t0=performance.now();const out=await imgDec(bin,(fr,t)=>setP("i",fr,t));const td=performance.now()-t0;
+const c0=$("#c0"),c1=$("#c1"),c2=$("#c2");
+[c0,c1,c2].forEach(c=>{c.width=w;c.height=h;});
+c0.getContext("2d").putImageData(img,0,0);
+c1.getContext("2d").putImageData(out,0,0);
+c2.getContext("2d").putImageData(out,0,0);
+const raw=w*h*3,mt=metrics(img.data,out.data,w,h);
+$("#k0").textContent=`${w}×${h} — ${fmt(raw)}`;
+$("#k1").textContent=`Aperçu reconstruit après quantification — ${w}×${h}`;
+$("#k2").textContent=`Décodée depuis le fichier .bin — ${w}×${h}`;
+stats("#ist",[["Taille originale",fmt(raw)],["Taille compressée (.bin)",fmt(bin.length)],["Taux de compression",(raw/bin.length).toFixed(2)+" ×"],["Gain d’espace",((1-bin.length/raw)*100).toFixed(1)+" %"],["n demandé",nRequested],["n réellement appliqué",n],["MSE",mt.mse.toFixed(3)],["PSNR",isFinite(mt.psnr)?mt.psnr.toFixed(2)+" dB":"∞ (sans perte)"],["SSIM",mt.ssim.toFixed(4)],["Temps de compression",tc.toFixed(0)+" ms"],["Temps de décompression",td.toFixed(0)+" ms"]]);
+dlink("#idl",bin,`image_${IM[m]}.bin`);$("#ir").style.display="block"}
+catch(e){alert("Erreur : "+e.message)}btn.disabled=false};
+const upd=()=>{const m=$("#im_m").selectedIndex;$("#n").disabled=!isWav(m);$("#q").disabled=!isLossy(m);$("#nv").textContent=$("#n").value;$("#qv").textContent=$("#q").value;
+$("#ih").textContent=isWav(m)?"n = nombre de niveaux de décomposition en ondelettes Haar, réglable de 1 à 10. Le niveau demandé peut aller jusqu’à 100 ; le programme adapte automatiquement le niveau réellement appliqué à la taille de l’image."+(isLossy(m)?" La quantification règle la perte.":" Méthode sans perte."):"AVIF / VP8 : transformée en blocs (DCT) + quantification ; n n’est pas utilisé."};
+["#im_m","#n","#q"].forEach(s=>$(s).oninput=upd);upd();
+
+/* ---------- Audio ---------- */
+const AK=["wma","dts","eac3","zstd","zlib","lzip"],AC=[{N:512,t:2.5,cut:.7,ms:0,b:"lzip"},{N:256,t:1,cut:.8,ms:0,b:"zlib"},{N:256,t:3,cut:.6,ms:1,b:"zstd"}],TB={};
+function tab(N){if(TB[N])return TB[N];const t=new Float64Array(2*N*N),w=new Float64Array(2*N),s=Math.sqrt(2/N);for(let n=0;n<2*N;n++)w[n]=Math.sin(Math.PI*(n+.5)/(2*N));
+for(let k=0;k<N;k++)for(let n=0;n<2*N;n++)t[k*2*N+n]=s*Math.cos(Math.PI/N*(n+.5+N/2)*(k+.5));return TB[N]={t,w}}
+const lim=(c,ci,K)=>c.ms&&ci==1?Math.ceil(K/2):K;
+function aEnc(ci,ch,sr,step){if(ci>2)return aLE(ci,ch,sr);const c=AC[ci],N=c.N,{t,w}=tab(N),len=ch[0].length,F=Math.ceil(len/N)+1,K=Math.ceil(c.cut*N),E=BE[c.b][0];
+let X=ch;if(c.ms&&ch.length==2)X=[ch[0].map((v,i)=>(v+ch[1][i])/2),ch[0].map((v,i)=>(v-ch[1][i])/2)];
+const out=[[ci,ch.length,...u32(sr),...u32(len),step>>8,step&255]];
+X.forEach((x,k2)=>{const xp=new Float64Array((F+1)*N),fr=new Float64Array(2*N),by=[],L=lim(c,k2,K);xp.set(x,N);
+for(let f=0;f<F;f++){for(let n=0;n<2*N;n++)fr[n]=w[n]*xp[f*N+n];
+for(let k=0;k<L;k++){let s=0;const o=k*2*N;for(let n=0;n<2*N;n++)s+=t[o+n]*fr[n];wv(by,Math.round(s/(step*(1+c.t*k/N))))}}
+const s=E(Uint8Array.from(by));out.push(u32(s.length),s)});
+return cat(out)}
+async function aDec(bin,pg){if(bin[0]>2)return aLD(bin,pg);const ci=bin[0],nc=bin[1],sr=u32r(bin,2),len=u32r(bin,6),step=bin[10]*256+bin[11],c=AC[ci],N=c.N,{t,w}=tab(N),F=Math.ceil(len/N)+1,K=Math.ceil(c.cut*N),D=BE[c.b][1];let p=12,outs=[];
+for(let ch=0;ch<nc;ch++){pg(ch/nc,`Canal ${ch+1}/${nc} : décodage entropique`);await tick();
+const L=u32r(bin,p);p+=4;const by=D(bin.subarray(p,p+L));p+=L;const rp={i:0},yp=new Float64Array((F+1)*N),X=new Float64Array(N),ac=new Float64Array(2*N),li=lim(c,ch,K);
+for(let f=0;f<F;f++){ac.fill(0);for(let k=0;k<li;k++){const v=rv(by,rp);if(v){const a=v*step*(1+c.t*k/N),o=k*2*N;for(let n=0;n<2*N;n++)ac[n]+=a*t[o+n]}}
+for(let n=0;n<2*N;n++)yp[f*N+n]+=ac[n]*w[n];
+if(f%40==0){pg((ch+f/F)/nc,`Canal ${ch+1}/${nc} : synthèse MDCT (trame ${f+1}/${F})`);await tick()}}
+outs.push(yp.subarray(N,N+len))}
+if(c.ms&&nc==2){const[m,s]=outs;outs=[m.map((v,i)=>v+s[i]),m.map((v,i)=>v-s[i])]}
+pg(1,"Décompression terminée");return{sr,ch:outs.map(o=>o.map(v=>Math.max(-32768,Math.min(32767,Math.round(v)))))}}
+const LB=["zlib","zstd","lzip"];
+function aLE(ci,ch,sr){const E=BE[LB[ci-3]][0],len=ch[0].length,out=[[ci,ch.length,...u32(sr),...u32(len),0,0]];
+ch.forEach(x=>{const by=[];let p1=0,p2=0;for(let i=0;i<len;i++){const v=x[i];wv(by,v-(2*p1-p2));p2=p1;p1=v}const s=E(Uint8Array.from(by));out.push(u32(s.length),s)});return cat(out)}
+async function aLD(bin,pg){const ci=bin[0],nc=bin[1],sr=u32r(bin,2),len=u32r(bin,6),D=BE[LB[ci-3]][1];let p=12;const outs=[];
+for(let c=0;c<nc;c++){pg(c/nc,`Canal ${c+1}/${nc} : décodage entropique`);await tick();const L=u32r(bin,p);p+=4;const by=D(bin.subarray(p,p+L));p+=L;
+const rp={i:0},o=new Int16Array(len);let p1=0,p2=0;for(let i=0;i<len;i++){const v=rv(by,rp)+2*p1-p2;o[i]=v;p2=p1;p1=v}outs.push(o)}
+pg(1,"Décompression terminée");return{sr,ch:outs}}
+function wavBlob(chs,sr){const n=chs[0].length,c=chs.length,b=new DataView(new ArrayBuffer(44+n*c*2)),S=(o,s)=>[...s].forEach((ch,i)=>b.setUint8(o+i,ch.charCodeAt(0)));
+S(0,"RIFF");b.setUint32(4,36+n*c*2,true);S(8,"WAVEfmt ");b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,c,true);b.setUint32(24,sr,true);b.setUint32(28,sr*c*2,true);b.setUint16(32,c*2,true);b.setUint16(34,16,true);S(36,"data");b.setUint32(40,n*c*2,true);
+let o=44;for(let i=0;i<n;i++)for(let j=0;j<c;j++){b.setInt16(o,chs[j][i],true);o+=2}return new Blob([b],{type:"audio/wav"})}
+$("#ab").onclick=async()=>{const f=$("#af").files[0];if(!f)return alert("Choisissez un fichier audio.");
+const btn=$("#ab");btn.disabled=true;$("#ar").style.display="none";
+try{const ci=$("#au_m").selectedIndex,step=+$("#s").value;setP("a",0,"Lecture du fichier audio");await tick();
+const ac=new(window.AudioContext||window.webkitAudioContext)(),buf=await ac.decodeAudioData(await f.arrayBuffer());ac.close();
+const sr=buf.sampleRate,len=Math.min(buf.length,sr*10),nc=Math.min(2,buf.numberOfChannels);
+const ch=[...Array(nc)].map((_,c)=>Float64Array.from(buf.getChannelData(c).subarray(0,len),v=>Math.round(v*32767)));
+setP("a",0,"Compression en cours");await tick();
+let t0=performance.now();const bin=aEnc(ci,ch,sr,step);const tc=performance.now()-t0;
+t0=performance.now();const out=await aDec(bin,(fr,t)=>setP("a",fr,t));const td=performance.now()-t0;
+let se=0,ae=0;for(let c=0;c<nc;c++)for(let i=0;i<len;i++){const d=ch[c][i]-out.ch[c][i];se+=d*d;ae+=Math.abs(d)}
+const mse=se/(len*nc),mae=ae/(len*nc),psnr=mse?10*Math.log10(32767*32767/mse):Infinity,raw=len*nc*2+44;
+$("#a0").src=URL.createObjectURL(wavBlob(ch,sr));const ub=URL.createObjectURL(wavBlob(out.ch,sr));$("#a1").src=ub;$("#a2").src=ub;
+$("#ak0").textContent=`${(len/sr).toFixed(1)} s · ${nc} canal(aux) · ${fmt(raw)}`;$("#ak2").textContent=`Fichier .bin : ${fmt(bin.length)} — lecture après décodage du .bin`;$("#ak1").textContent=`Reconstruit depuis le .bin — ${fmt(raw)}`;
+stats("#ast",[["Taille originale (PCM)",fmt(raw)],["Taille compressée (.bin)",fmt(bin.length)],["Taux de compression",(raw/bin.length).toFixed(2)+" ×"],["Gain d’espace",((1-bin.length/raw)*100).toFixed(1)+" %"],["MSE",mse.toFixed(2)],["MAE",mae.toFixed(2)],["PSNR",isFinite(psnr)?psnr.toFixed(2)+" dB":"∞"],["Temps de compression",tc.toFixed(0)+" ms"],["Temps de décompression",td.toFixed(0)+" ms"]]);
+dlink("#adl",bin,`audio_${AK[ci]}.bin`);$("#ar").style.display="block"}
+catch(e){alert("Erreur : "+e.message)}btn.disabled=false};
+const AN=["WMA : grandes trames MDCT, quantification pondérée par fréquence, codage entropique (avec perte).","DTS : trames courtes, bande passante élevée, quantification fine (avec perte).","E-AC-3 : stéréo mi/côté et bande passante réduite pour gagner en taille (avec perte).","Zstandard : compression sans perte (prédiction + LZ77 + codeur adaptatif).","Zlib : compression sans perte (prédiction + LZ77 + Huffman).","Lzip : compression sans perte (prédiction + LZ77 + codeur à intervalles)."];
+const updA=()=>{const i=$("#au_m").selectedIndex;$("#s").disabled=i>2;$("#sv").textContent=$("#s").value;$("#ah").textContent=AN[i]+" Traitement des 10 premières secondes, 2 canaux au maximum."};
+$("#au_m").oninput=updA;$("#s").oninput=updA;updA();
+document.querySelectorAll(".nav-pills button[data-t]").forEach(b=>b.onclick=()=>{document.querySelectorAll(".nav-pills button[data-t]").forEach(x=>x.classList.toggle("on",x==b));$("#im").style.display=b.dataset.t=="im"?"":"none";$("#au").style.display=b.dataset.t=="au"?"":"none"});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const observer = new MutationObserver(() => {
+ document.querySelectorAll('.st > div').forEach(el => {el.classList.add('col-6','col-md-4','col-xl-3','metric');});
+ document.querySelectorAll('.st > div > b').forEach(el => el.classList.add('metric-label'));
+ document.querySelectorAll('.st > div > span').forEach(el => el.classList.add('metric-value'));
+});
+['ist','ast'].forEach(id => {const el=document.getElementById(id); if(el) observer.observe(el,{childList:true,subtree:true});});
+document.querySelectorAll('.nav-pills button[data-t]').forEach(btn => btn.addEventListener('click', () => {
+ document.querySelectorAll('.nav-pills button[data-t]').forEach(b=>b.classList.toggle('active',b===btn));
+}));
+</script></body></html>
